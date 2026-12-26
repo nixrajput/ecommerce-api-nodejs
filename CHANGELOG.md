@@ -22,6 +22,8 @@ All notable changes to the E-commerce API are listed here, newest first. Version
 
 ## 1.2.0
 
+- **Changed:** `POST /payment/create` needs `orderItems` and takes the prices from the database. It ignores `amount`.
+- Read the Stripe key from a variable.
 - Upgrade the dependencies.
 
 ## 1.1.1
