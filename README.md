@@ -51,7 +51,7 @@ Follow these instructions to get the project up and running on your local machin
 You need to have the following software installed on your computer:
 
 - [Node.js](https://nodejs.org/) 26
-- [npm](https://www.npmjs.com/), [pnpm](https://pnpm.io/) or [Yarn](https://yarnpkg.com/) package manager
+- [npm](https://www.npmjs.com/), [pnpm](https://pnpm.io/) (10.5 or newer) or [Yarn](https://yarnpkg.com/) package manager
 - Stripe account and API keys
 
 ### Installation
@@ -98,8 +98,11 @@ Before running the application, you need to configure the environment variables.
 cp .env.example .env.local
 ```
 
-Two variables are required:
+These variables are required:
 
+- `MONGO_URI`: the MongoDB connection string. Without a connection, every route except the health check answers with an error.
+- `JWT_SECRET`: signs the login tokens. Use a long random value.
+- `JWT_EXPIRES_IN`: how long a token is valid, for example `1d`. Registration and login fail without it.
 - `STRIPE_SECRET_KEY`: the API creates and checks Stripe payments with it.
 - `FRONTEND_URL`: the base URL of your frontend. Password reset emails link to it.
 
@@ -176,4 +179,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 [repo]: https://github.com/nixrajput/ecommerce-api-nodejs
 [issues]: https://github.com/nixrajput/ecommerce-api-nodejs/issues
 [pulls]: https://github.com/nixrajput/ecommerce-api-nodejs/pulls
-[license]: https://github.com/nixrajput/ecommerce-api-nodejs/blob/master/LICENSE.md
+[license]: https://github.com/nixrajput/ecommerce-api-nodejs/blob/master/LICENSE
