@@ -2,6 +2,7 @@ const Product = require("../models/productModel");
 const ErrorHandler = require("../../../utils/errorHandler");
 const catchAsyncError = require("../../../middlewares/catchAsyncError");
 const ApiFeatures = require("../../../utils/apiFeatures");
+const checkPictureData = require("../../../utils/pictureData");
 const cloudinary = require("cloudinary");
 const mongoose = require("mongoose");
 
@@ -20,6 +21,8 @@ const readImages = (value) => {
   ) {
     throw new ErrorHandler(`Send up to ${MAX_IMAGES} images.`, 400);
   }
+
+  images.forEach(checkPictureData);
 
   return images;
 };

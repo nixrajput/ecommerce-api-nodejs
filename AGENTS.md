@@ -11,7 +11,7 @@
 | `src/modules/<name>/` | `user`, `product`, `order` and `payment`, each with its routes, controllers and models |
 | `src/modules/order/pricing.js` | The only place that calculates what a customer pays |
 | `src/middlewares/` | Login check, admin check, rate limits and error handling |
-| `src/utils/` | Stripe client, email, and the product search and filter |
+| `src/utils/` | Stripe client, email, the picture check, and the product search and filter |
 | `test/security.test.js` | All tests |
 
 ## Commands
@@ -43,6 +43,7 @@ The tests cover most of these rules. Never weaken a test to make a change pass.
 9. **Responses never contain a password hash or a reset token.** `toJSON` in `userModel.js` removes them.
 10. **The reset link uses `FRONTEND_URL`**, never the `Host` header, because a visitor can forge that header.
 11. **Keep `authLimiter`** on the register, login and password routes.
+12. **Avatars and product images are picture data.** `pictureData.js` checks each one before an upload and before the old picture is deleted.
 
 ## Things that are easy to break
 

@@ -2,6 +2,10 @@
 
 All notable changes to the E-commerce API are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.2.6
+
+- Accept only picture data (PNG, JPEG, WebP, GIF or AVIF) for avatars and products.
+
 ## 1.2.5
 
 - Fix a known vulnerability in `minimatch`, which the development server uses.
