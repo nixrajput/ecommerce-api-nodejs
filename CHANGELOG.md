@@ -2,6 +2,10 @@
 
 All notable changes to the E-commerce API are listed here, newest first. Versions follow [Semantic Versioning](https://semver.org).
 
+## 1.2.5
+
+- Fix a known vulnerability in `minimatch`, which the development server uses.
+
 ## 1.2.4
 
 - Fix the known vulnerabilities in `axios`, `minimatch`, `mongodb` and `semver`.
