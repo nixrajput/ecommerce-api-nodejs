@@ -4,6 +4,7 @@ const { once } = require("node:events");
 const { setTimeout: sleep } = require("node:timers/promises");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const cloudinary = require("cloudinary");
 const mongoose = require("mongoose");
 const sgMail = require("@sendgrid/mail");
 
@@ -498,4 +499,86 @@ test("logout rejects every token issued before it", async (t) => {
   const later = sign(Math.floor(Date.now() / 1000) + 1);
   const { err } = await call(isAuthenticatedUser, { headers: { authorization: `Bearer ${later}` } });
   assert.equal(err, undefined);
+});
+
+// A real 1x1 PNG, in the form that a browser's FileReader gives.
+const PNG =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+const NOT_PICTURES = [
+  "picture.png",
+  "https://example.test/picture.png",
+  "data:image/svg+xml;base64,PHN2Zy8+",
+  "data:application/pdf;base64,JVBERi0=",
+  "data:image/png,plain",
+  "data:image/png;base64,",
+  PNG.replace("data:", "DATA:"),
+  PNG.replace("image/png", "image/PNG"),
+  `${PNG}\n`,
+  `${PNG}\npicture.png`,
+  `picture.png\n${PNG}`,
+  { path: "picture.png" },
+  [PNG],
+];
+const PICTURE_MESSAGE = "Choose a PNG, JPEG, WebP, GIF or AVIF picture.";
+
+// Replaces Cloudinary, so no test sends or deletes a picture.
+const fakeCloudinary = (t) => ({
+  upload: t.mock.method(cloudinary.v2.uploader, "upload", async () => ({
+    public_id: "new",
+    secure_url: "https://example.test/new.png",
+  })),
+  destroy: t.mock.method(cloudinary.v2.uploader, "destroy", async () => ({})),
+});
+
+test("the profile accepts only picture data as an avatar", async (t) => {
+  const { upload, destroy } = fakeCloudinary(t);
+  const user = { avatar: { public_id: "old", url: "old.png" }, save: t.mock.fn(async () => {}) };
+  t.mock.method(User, "findById", async () => user);
+  const update = (avatar) =>
+    call(users.updateUserProfile, { body: { avatar }, user: { id: `${id()}` } });
+
+  for (const avatar of NOT_PICTURES) {
+    const { err } = await update(avatar);
+    assert.equal(err?.statusCode, 400, JSON.stringify(avatar));
+    assert.equal(err.message, PICTURE_MESSAGE);
+  }
+  assert.equal(upload.mock.callCount(), 0);
+  assert.equal(destroy.mock.callCount(), 0);
+  assert.equal(user.save.mock.callCount(), 0);
+  assert.equal(user.avatar.public_id, "old");
+
+  assert.equal((await update(PNG)).status, 200);
+  assert.equal(upload.mock.calls[0].arguments[0], PNG);
+  assert.equal(destroy.mock.calls[0].arguments[0], "old");
+  assert.equal(user.avatar.public_id, "new");
+});
+
+test("products accept only picture data as images", async (t) => {
+  const { upload, destroy } = fakeCloudinary(t);
+  t.mock.method(Product, "findById", async () => ({ images: [{ public_id: "old" }] }));
+  const create = t.mock.method(Product, "create", async (doc) => doc);
+  const change = t.mock.method(Product, "findByIdAndUpdate", async (_, doc) => doc);
+  const send = (handler, images) =>
+    call(handler, { body: { images }, params: { id: `${id()}` }, user: { id: `${id()}` } });
+
+  for (const handler of [products.createProduct, products.updateProduct]) {
+    for (const value of NOT_PICTURES) {
+      // A list of pictures is allowed here, so each value is also sent after a real picture.
+      const lists = Array.isArray(value) ? [[value]] : [value, [PNG, value]];
+      for (const images of lists) {
+        const { err } = await send(handler, images);
+        assert.equal(err?.statusCode, 400, JSON.stringify(images));
+        if (typeof value === "string") assert.equal(err.message, PICTURE_MESSAGE);
+      }
+    }
+  }
+  for (const { mock } of [upload, destroy, create, change]) {
+    assert.equal(mock.callCount(), 0);
+  }
+
+  assert.equal((await send(products.createProduct, PNG)).status, 201);
+  assert.equal(destroy.mock.callCount(), 0);
+  assert.equal((await send(products.updateProduct, [PNG, PNG])).status, 200);
+  assert.deepEqual(upload.mock.calls.map((made) => made.arguments[0]), [PNG, PNG, PNG]);
+  assert.equal(destroy.mock.calls[0].arguments[0], "old");
 });
