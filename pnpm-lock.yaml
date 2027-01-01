@@ -196,8 +196,8 @@ importers:
         specifier: 6.0.0
         version: 6.0.0
       cloudinary:
-        specifier: 2.12.0
-        version: 2.12.0
+        specifier: 2.12.1
+        version: 2.12.1
       compression:
         specifier: 1.8.2
         version: 1.8.2(supports-color@5.5.0)
@@ -347,8 +347,8 @@ packages:
     resolution: {integrity: sha512-7VT13fmjotKpGipCW9JEQAusEPE+Ei8nl6/g4FBAmIm0GOOLMua9NDDo/DWp0ZAxCr3cPq5ZpBqmPAQgDda2Pw==}
     engines: {node: '>= 8.10.0'}
 
-  cloudinary@2.12.0:
-    resolution: {integrity: sha512-YUPC+Ch0vi8nBr5/vpFb1DAh66j0nM4z3yCIY7sF8quESr46g+1CzwpW053IpCs6m+A1Vm1ac950U0AkDB0e1w==}
+  cloudinary@2.12.1:
+    resolution: {integrity: sha512-31kgF+xf3WBvOAqL8fsT0VRrLe4NncW6OB57pWspwmkX9n4PszMeDc1m1MqfJcvh8sUQYrzzaojgO7ZX6kkHqQ==}
     engines: {node: '>=9'}
 
   combined-stream@1.0.8:
@@ -1089,7 +1089,7 @@ snapshots:
     optionalDependencies:
       fsevents: 2.3.3
 
-  cloudinary@2.12.0:
+  cloudinary@2.12.1:
     dependencies:
       lodash: 4.18.1
 
